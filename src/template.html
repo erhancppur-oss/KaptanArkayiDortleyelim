@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d1430">
+<title>Kaptan Arkayı Dörtleyelim!</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1430; font-family: 'Segoe UI', Roboto, 'Trebuchet MS', Arial, sans-serif; color: #fff; touch-action: none; }
+  #game { position: fixed; inset: 0; display: block; }
+  .hidden { display: none !important; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 10px 12px; pointer-events: none; gap: 8px; }
+  .chip { background: rgba(23, 14, 38, .78); border: 3px solid #2b1d44; border-radius: 16px; padding: 6px 12px; box-shadow: 0 4px 0 rgba(0,0,0,.35); min-width: 74px; text-align: center; }
+  .chip small { display: block; font-size: 11px; letter-spacing: 1px; color: #ffcf3d; font-weight: 800; }
+  .chip b { font-size: 22px; font-weight: 900; line-height: 1.1; }
+  #hudMid { flex: 1; text-align: center; }
+  #hudMid .chip { display: inline-block; min-width: 130px; }
+  #hudMid .chip b { font-size: 28px; color: #fff; }
+  #led { margin: 0 auto; width: min(260px, 52vw); height: 34px; background: #0c0c0c; border: 4px solid #3b3b3b; border-radius: 8px; overflow: hidden; position: relative; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  #led::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, transparent 45%, #0c0c0c 60%) 0 0 / 4px 4px; pointer-events: none; }
+  #ledText { position: absolute; top: 2px; white-space: nowrap; font-family: 'Courier New', monospace; font-weight: 900; font-size: 21px; color: #ffa21a; text-shadow: 0 0 6px #ff7a00; letter-spacing: 1px; }
+  #bal { position: relative; margin: 6px auto 0; width: min(220px, 50vw); height: 14px; border-radius: 8px; border: 3px solid #2b1d44; background: linear-gradient(90deg, #ff3b3b 0, #ffb13b 18%, #6dff9b 36%, #6dff9b 64%, #ffb13b 82%, #ff3b3b 100%); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+  #bal b { position: absolute; top: -7px; left: 50%; width: 8px; height: 22px; margin-left: -4px; background: #fff; border: 2px solid #2b1d44; border-radius: 4px; }
+  #bal i { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,.35); }
+  #combo { font-size: 14px; font-weight: 900; color: #6dff9b; min-height: 18px; text-shadow: 0 2px 0 #000; }
+  .iconbtn { pointer-events: auto; width: 46px; height: 46px; border-radius: 14px; background: rgba(23,14,38,.8); border: 3px solid #2b1d44; color: #fff; font-size: 22px; box-shadow: 0 4px 0 rgba(0,0,0,.35); display: inline-flex; align-items: center; justify-content: center; }
+  .iconbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  #hudRight { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  #hudRight .row { display: flex; gap: 6px; }
+
+  /* ---------- controls ---------- */
+  #ctrl { position: fixed; left: 0; right: 0; bottom: 0; height: 150px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 18px; pointer-events: none; }
+  .cbtn { pointer-events: auto; width: 96px; height: 96px; border-radius: 50%; background: rgba(23,14,38,.55); border: 4px solid rgba(255,255,255,.55); color: #fff; font-size: 44px; font-weight: 900; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  .cbtn.on { background: rgba(255, 207, 61, .85); color: #2b1d44; border-color: #fff; }
+  #grip { pointer-events: auto; position: relative; width: 132px; height: 132px; border-radius: 50%; touch-action: none; background: conic-gradient(#6dff9b var(--s, 100%), rgba(255,255,255,.18) 0); padding: 9px; }
+  #grip .in { width: 100%; height: 100%; border-radius: 50%; background: #e2403a; border: 4px solid #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; line-height: 1.05; text-align: center; box-shadow: inset 0 -8px 0 rgba(0,0,0,.25); }
+  #grip .in span { font-size: 30px; }
+  #grip.on .in { background: #ff7a2f; transform: scale(.94); }
+  #grip.tired .in { background: #6b5d7a; }
+  #grip.low { background: conic-gradient(#ff4a4a var(--s, 100%), rgba(255,255,255,.18) 0); }
+
+  /* ---------- screens ---------- */
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 18px 80px; background: radial-gradient(ellipse at center, rgba(29,20,48,.55), rgba(29,20,48,.9)); overflow-y: auto; }
+  .screen.clear { background: rgba(20, 12, 34, .35); }
+  .card { width: min(440px, 100%); background: #fff8e6; color: #2b1d44; border-radius: 26px; border: 5px solid #2b1d44; box-shadow: 0 10px 0 #2b1d44; padding: 20px 18px; text-align: center; }
+  .card h2 { margin: 0 0 6px; font-size: 28px; font-weight: 900; color: #e2403a; }
+  .card p { margin: 6px 0; font-size: 16px; line-height: 1.35; }
+  .btn { display: block; width: 100%; margin: 10px 0 0; padding: 15px 10px; font-size: 21px; font-weight: 900; border-radius: 18px; color: #2b1d44; background: #ffcf3d; border: 4px solid #2b1d44; box-shadow: 0 6px 0 #2b1d44; letter-spacing: .5px; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #2b1d44; }
+  .btn.red { background: #e2403a; color: #fff; }
+  .btn.green { background: #4fd67e; }
+  .btn.blue { background: #5bb4ff; }
+  .btn.ghost { background: #fff; font-size: 17px; padding: 11px; }
+  .btn small { display: block; font-size: 12px; font-weight: 700; opacity: .8; }
+  .btn[disabled] { opacity: .45; }
+
+  #logo { text-align: center; margin-bottom: 14px; }
+  #logo .sign { display: inline-block; background: #111; border: 6px solid #3a3a3a; border-radius: 12px; padding: 6px 16px; font-family: 'Courier New', monospace; font-weight: 900; color: #ffa21a; text-shadow: 0 0 8px #ff8a00; letter-spacing: 2px; font-size: 18px; }
+  #logo h1 { margin: 12px 0 0; font-size: clamp(36px, 11vw, 64px); line-height: .95; font-weight: 900; color: #ffcf3d; text-shadow: 0 5px 0 #2b1d44, 0 -2px 0 #2b1d44, 3px 0 0 #2b1d44, -3px 0 0 #2b1d44, 0 9px 0 rgba(0,0,0,.35); transform: rotate(-3deg); }
+  #logo h1 em { display: block; font-style: normal; color: #fff; font-size: .62em; }
+  #logo .tag { margin-top: 12px; font-weight: 800; color: #ffd9b0; font-size: 15px; }
+  .menuBox { width: min(380px, 100%); }
+  .best { margin-top: 10px; font-weight: 800; color: #ffcf3d; text-align: center; }
+
+  #routeList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; max-height: 62vh; overflow-y: auto; padding: 4px; }
+  .route { background: #fff; border: 4px solid #2b1d44; border-radius: 16px; padding: 8px 6px; color: #2b1d44; box-shadow: 0 5px 0 #2b1d44; text-align: center; position: relative; }
+  .route .code { display: inline-block; background: #111; color: #ffa21a; font-family: 'Courier New', monospace; font-weight: 900; border-radius: 6px; padding: 1px 8px; font-size: 16px; }
+  .route .nm { font-weight: 900; font-size: 15px; margin-top: 4px; }
+  .route .meta { font-size: 12px; opacity: .75; }
+  .route .stars { color: #ffb300; font-size: 18px; letter-spacing: 1px; text-shadow: 0 1px 0 #2b1d44; }
+  .route.lock { opacity: .5; }
+  .route.lock::after { content: '🔒'; position: absolute; top: 4px; right: 6px; }
+
+  .reason { font-size: 20px !important; font-weight: 900; color: #2b1d44; background: #ffe3a3; border-radius: 14px; padding: 10px; border: 3px dashed #e2403a; }
+  .quip { font-style: italic; opacity: .75; font-size: 14px !important; }
+  .stats { display: flex; justify-content: space-around; margin: 10px 0; }
+  .stats div { font-weight: 900; font-size: 24px; }
+  .stats small { display: block; font-size: 11px; color: #8a7a9e; letter-spacing: 1px; }
+  .bigStars { font-size: 52px; color: #ffb300; text-shadow: 0 3px 0 #2b1d44; letter-spacing: 6px; }
+  .bigStars .off { color: #d8cfe0; }
+  .newbest { color: #4fd67e; font-weight: 900; font-size: 18px; animation: pulse .6s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.12); } }
+
+  .set { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 2px dashed #e5d7c2; font-weight: 800; font-size: 17px; }
+  .tog { width: 64px; height: 34px; border-radius: 20px; background: #cfc3d8; border: 3px solid #2b1d44; position: relative; }
+  .tog::after { content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #2b1d44; transition: left .15s; }
+  .tog.on { background: #4fd67e; }
+  .tog.on::after { left: 30px; }
+  #toast { position: fixed; left: 50%; bottom: 170px; transform: translateX(-50%); background: #2b1d44; color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 800; pointer-events: none; opacity: 0; transition: opacity .25s; max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; }
+  #intro .code { font-family: 'Courier New', monospace; background: #111; color: #ffa21a; border-radius: 10px; padding: 4px 14px; font-size: 26px; font-weight: 900; display: inline-block; }
+  .tips { text-align: left; font-size: 15px !important; background: #f3e9ff; border-radius: 12px; padding: 8px 10px; }
+  .kbd { display: inline-block; border: 2px solid #2b1d44; border-radius: 6px; padding: 0 6px; font-weight: 900; background: #fff; }
+  @media (min-width: 900px) { #ctrl { padding: 0 calc(50vw - 360px) 18px; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="chip"><small>DURAK</small><b id="hStop">0</b></div>
+  <div id="hudMid">
+    <div id="led"><span id="ledText">500T  TUZLA ▸ CEVİZLİBAĞ</span></div>
+    <div class="chip" style="margin-top:6px"><small>PUAN</small><b id="hScore">0</b></div>
+    <div id="bal"><i></i><b id="balN"></b></div>
+    <div id="combo"></div>
+  </div>
+  <div id="hudRight">
+    <div class="row"><button class="iconbtn" id="bMute2">🔊</button><button class="iconbtn" id="bPause">⏸</button></div>
+    <div class="chip"><small>EN YÜKSEK</small><b id="hBest" style="font-size:16px">0</b></div>
+  </div>
+</div>
+
+<div id="ctrl" class="hidden">
+  <button class="cbtn" id="bL">◀</button>
+  <div id="grip"><div class="in"><span>✊</span>SIKI<br>TUTUN</div></div>
+  <button class="cbtn" id="bR">▶</button>
+</div>
+
+<div id="menu" class="screen clear">
+  <div id="logo">
+    <div class="sign">500T ▸ SON DURAK</div>
+    <h1>KAPTAN<em>ARKAYI DÖRTLEYELİM!</em></h1>
+    <div class="tag">Ayakta kal. Askıyı bırakma. Teyzeye yol ver.</div>
+  </div>
+  <div class="menuBox">
+    <button class="btn red" id="bStart">🚌 SEFERE BAŞLA<small id="startSub">Hat 1</small></button>
+    <button class="btn" id="bRoutes">🗺️ HATLAR</button>
+    <button class="btn blue" id="bEndless">♾️ SONSUZ SEFER<small id="endlessSub">Rekor: 0</small></button>
+    <div style="display:flex;gap:10px"><button class="btn ghost" id="bSettings">⚙️ Ayarlar</button><button class="btn ghost" id="bMute">🔊 Ses</button></div>
+  </div>
+</div>
+
+<div id="routes" class="screen hidden">
+  <div class="card">
+    <h2>HATLAR</h2>
+    <p style="font-size:14px">Her hattı bitir, sıradakinin kapısı açılsın. ⭐ = kusursuz direniş.</p>
+    <div id="routeList"></div>
+    <button class="btn ghost" id="bRoutesBack">◀ Geri</button>
+  </div>
+</div>
+
+<div id="settings" class="screen hidden">
+  <div class="card">
+    <h2>AYARLAR</h2>
+    <div class="set">🔊 Ses efektleri <div class="tog" data-k="sfx"></div></div>
+    <div class="set">🗣️ Türkçe seslendirme <div class="tog" data-k="voice"></div></div>
+    <div class="set">📱 Eğerek oyna (jiroskop) <div class="tog" data-k="tilt"></div></div>
+    <div class="set">📳 Titreşim <div class="tog" data-k="vib"></div></div>
+    <p class="tips"><b>Klavye:</b> <span class="kbd">←</span> <span class="kbd">→</span> denge, <span class="kbd">Boşluk</span> sıkı tutun, <span class="kbd">↑</span> boş koltuğa otur, <span class="kbd">P</span> duraklat.<br><b>Fare:</b> ekranda basılı tutup sağa-sola sürükle.</p>
+    <button class="btn ghost hidden" id="bPrivacy">🔒 Gizlilik seçenekleri</button>
+    <button class="btn" id="bSetBack">TAMAM</button>
+  </div>
+</div>
+
+<div id="intro" class="screen clear hidden">
+  <div class="card">
+    <div class="code" id="iCode">500T</div>
+    <h2 id="iName" style="margin-top:8px">Sabah Mesaisi</h2>
+    <p id="iDesc"></p>
+    <p class="tips" id="iTips"></p>
+    <button class="btn red" id="bGo">BİN! 🎫</button>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="card">
+    <h2>MOLA</h2>
+    <p>Kaptan çay molasında. Sen de nefeslen.</p>
+    <button class="btn green" id="bResume">▶ DEVAM</button>
+    <button class="btn" id="bRestart">↻ BAŞTAN BİN</button>
+    <button class="btn ghost" id="bQuit">🏠 Ana menü</button>
+  </div>
+</div>
+
+<div id="over" class="screen hidden">
+  <div class="card">
+    <h2 id="oTitle">YERE YAPIŞTIN!</h2>
+    <p class="reason" id="oReason"></p>
+    <p class="quip" id="oQuip"></p>
+    <div class="stats"><div><small>DURAK</small><span id="oStops">0</span></div><div><small>PUAN</small><span id="oScore">0</span></div><div><small>REKOR</small><span id="oBest">0</span></div></div>
+    <div id="oNew" class="newbest hidden">🏆 YENİ REKOR!</div>
+    <button class="btn green hidden" id="bRevive">📺 Reklam izle, kalk devam et!<small>Bir sefere bir kere</small></button>
+    <button class="btn red" id="bAgain">↻ TEKRAR BİN</button>
+    <button class="btn ghost" id="bOverMenu">🏠 Ana menü</button>
+  </div>
+</div>
+
+<div id="done" class="screen hidden">
+  <div class="card">
+    <h2>SON DURAK! 🎉</h2>
+    <div class="bigStars" id="dStars">★★★</div>
+    <p id="dLine"></p>
+    <div class="stats"><div><small>KUSURSUZ</small><span id="dPerf">0</span></div><div><small>PUAN</small><span id="dScore">0</span></div><div><small>REKOR</small><span id="dBest">0</span></div></div>
+    <div id="dNew" class="newbest hidden">🏆 YENİ REKOR!</div>
+    <button class="btn red" id="bNext">SIRADAKİ HAT ▶</button>
+    <button class="btn" id="bDoneAgain">↻ Bu hatta tekrar bin</button>
+    <button class="btn ghost" id="bDoneMenu">🏠 Ana menü</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>
