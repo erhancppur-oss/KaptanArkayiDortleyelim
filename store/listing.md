@@ -30,6 +30,8 @@ Olayları sarsılmadan atlat, kombo yap, yıldızları topla, rekorunu kır.
 
 Oyun ücretsizdir ve reklam içerir.
 
+⭐ 1 kez satın al, tüm reklamlar kalıcı olarak kapansın. Abonelik yok.
+
 ## en-US
 **Title:** Kaptan: Bus Balance Rush
 **Short:** Stay on your feet on a crazy Istanbul bus! Hold the strap, survive the brakes.
@@ -45,6 +47,8 @@ A funny balance game set in Istanbul's buses and metrobus. Hold the strap, shift
 • Turkish voice lines, realistic bus interiors, touch or tilt controls
 
 The game is free and contains ads. (The game's text is in Turkish.)
+
+⭐ Buy once and turn off all ads for good. No subscription.
 
 ## Release notes 1.0.0
 tr-TR: İlk sürüm: 12 hat, Sonsuz Sefer, Türkçe seslendirme.

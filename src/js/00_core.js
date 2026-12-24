@@ -71,24 +71,6 @@ function line(x1, y1, x2, y2, w, col, cap) {
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
   ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = cap || 'round'; ctx.stroke();
 }
-// a limb drawn as two segments with an elbow/knee; outline then colour
-function limb(x1, y1, x2, y2, len1, len2, bendDir, w, col) {
-  const dx = x2 - x1, dy = y2 - y1;
-  let d = Math.hypot(dx, dy);
-  const maxd = len1 + len2;
-  let ex, ey;
-  if (d >= maxd * 0.999) { ex = x1 + dx * len1 / maxd; ey = y1 + dy * len1 / maxd; }
-  else {
-    const a = Math.acos(clamp((len1 * len1 + d * d - len2 * len2) / (2 * len1 * d), -1, 1));
-    const base = Math.atan2(dy, dx) + a * bendDir;
-    ex = x1 + Math.cos(base) * len1; ey = y1 + Math.sin(base) * len1;
-  }
-  ctx.lineJoin = 'round';
-  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.lineTo(x2, y2);
-  ctx.lineCap = 'round'; ctx.lineWidth = w + 9; ctx.strokeStyle = INK; ctx.stroke();
-  ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke();
-  return [ex, ey];
-}
 function shade(hex, f) {
   const n = parseInt(hex.slice(1), 16);
   let r = n >> 16, g = (n >> 8) & 255, b = n & 255;

@@ -8,26 +8,27 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1430; font-family: 'Segoe UI', Roboto, 'Trebuchet MS', Arial, sans-serif; color: #fff; touch-action: none; }
-  #game { position: fixed; inset: 0; display: block; }
+  #game { position: fixed; top:0;right:0;bottom:0;left:0; display: block; }
   .hidden { display: none !important; }
   button { font-family: inherit; cursor: pointer; border: none; }
 
   /* ---------- HUD ---------- */
-  #hud { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 10px 12px; pointer-events: none; gap: 8px; }
-  .chip { background: rgba(23, 14, 38, .78); border: 3px solid #2b1d44; border-radius: 16px; padding: 6px 12px; box-shadow: 0 4px 0 rgba(0,0,0,.35); min-width: 74px; text-align: center; }
+  #hud { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 10px 8px; pointer-events: none; gap: 5px; }
+  .chip { background: rgba(23, 14, 38, .78); border: 3px solid #2b1d44; border-radius: 16px; padding: 6px 12px; box-shadow: 0 4px 0 rgba(0,0,0,.35); min-width: 58px; text-align: center; }
   .chip small { display: block; font-size: 11px; letter-spacing: 1px; color: #ffcf3d; font-weight: 800; }
   .chip b { font-size: 22px; font-weight: 900; line-height: 1.1; }
-  #hudMid { flex: 1; text-align: center; }
+  #hudMid { flex: 1; min-width: 0; text-align: center; }
   #hudMid .chip { display: inline-block; min-width: 130px; }
   #hudMid .chip b { font-size: 28px; color: #fff; }
-  #led { margin: 0 auto; width: min(260px, 52vw); height: 34px; background: #0c0c0c; border: 4px solid #3b3b3b; border-radius: 8px; overflow: hidden; position: relative; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
-  #led::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, transparent 45%, #0c0c0c 60%) 0 0 / 4px 4px; pointer-events: none; }
+  #led { margin: 0 auto; width: min(260px, 46vw); height: 34px; background: #0c0c0c; border: 4px solid #3b3b3b; border-radius: 8px; overflow: hidden; position: relative; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  #led::after { content: ''; position: absolute; top:0;right:0;bottom:0;left:0; background: radial-gradient(circle, transparent 45%, #0c0c0c 60%) 0 0 / 4px 4px; pointer-events: none; }
   #ledText { position: absolute; top: 2px; white-space: nowrap; font-family: 'Courier New', monospace; font-weight: 900; font-size: 21px; color: #ffa21a; text-shadow: 0 0 6px #ff7a00; letter-spacing: 1px; }
   #bal { position: relative; margin: 6px auto 0; width: min(220px, 50vw); height: 14px; border-radius: 8px; border: 3px solid #2b1d44; background: linear-gradient(90deg, #ff3b3b 0, #ffb13b 18%, #6dff9b 36%, #6dff9b 64%, #ffb13b 82%, #ff3b3b 100%); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
   #bal b { position: absolute; top: -7px; left: 50%; width: 8px; height: 22px; margin-left: -4px; background: #fff; border: 2px solid #2b1d44; border-radius: 4px; }
   #bal i { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,.35); }
-  #combo { font-size: 14px; font-weight: 900; color: #6dff9b; min-height: 18px; text-shadow: 0 2px 0 #000; }
-  .iconbtn { pointer-events: auto; width: 46px; height: 46px; border-radius: 14px; background: rgba(23,14,38,.8); border: 3px solid #2b1d44; color: #fff; font-size: 22px; box-shadow: 0 4px 0 rgba(0,0,0,.35); display: inline-flex; align-items: center; justify-content: center; }
+  #combo { font-size: 14px; font-weight: 900; color: #6dff9b; min-height: 18px; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+  #hudRight .chip small { font-size: 9px; letter-spacing: 0; white-space: nowrap; }
+  .iconbtn { pointer-events: auto; width: 42px; height: 42px; border-radius: 14px; background: rgba(23,14,38,.8); border: 3px solid #2b1d44; color: #fff; font-size: 22px; box-shadow: 0 4px 0 rgba(0,0,0,.35); display: inline-flex; align-items: center; justify-content: center; }
   .iconbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
   #hudRight { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
   #hudRight .row { display: flex; gap: 6px; }
@@ -44,7 +45,7 @@
   #grip.low { background: conic-gradient(#ff4a4a var(--s, 100%), rgba(255,255,255,.18) 0); }
 
   /* ---------- screens ---------- */
-  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 18px 80px; background: radial-gradient(ellipse at center, rgba(29,20,48,.55), rgba(29,20,48,.9)); overflow-y: auto; }
+  .screen { position: fixed; top:0;right:0;bottom:0;left:0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 18px 80px; background: radial-gradient(ellipse at center, rgba(29,20,48,.55), rgba(29,20,48,.9)); overflow-y: auto; }
   .screen.clear { background: rgba(20, 12, 34, .35); }
   .card { width: min(440px, 100%); background: #fff8e6; color: #2b1d44; border-radius: 26px; border: 5px solid #2b1d44; box-shadow: 0 10px 0 #2b1d44; padding: 20px 18px; text-align: center; }
   .card h2 { margin: 0 0 6px; font-size: 28px; font-weight: 900; color: #e2403a; }
@@ -63,6 +64,7 @@
   #logo h1 { margin: 12px 0 0; font-size: clamp(36px, 11vw, 64px); line-height: .95; font-weight: 900; color: #ffcf3d; text-shadow: 0 5px 0 #2b1d44, 0 -2px 0 #2b1d44, 3px 0 0 #2b1d44, -3px 0 0 #2b1d44, 0 9px 0 rgba(0,0,0,.35); transform: rotate(-3deg); }
   #logo h1 em { display: block; font-style: normal; color: #fff; font-size: .62em; }
   #logo .tag { margin-top: 12px; font-weight: 800; color: #ffd9b0; font-size: 15px; }
+  #logo .tag { text-shadow: 0 1px 4px #000, 0 0 10px #000; }
   .menuBox { width: min(380px, 100%); }
   .best { margin-top: 10px; font-weight: 800; color: #ffcf3d; text-align: center; }
 
@@ -132,6 +134,7 @@
     <button class="btn" id="bRoutes">🗺️ HATLAR</button>
     <button class="btn blue" id="bEndless">♾️ SONSUZ SEFER<small id="endlessSub">Rekor: 0</small></button>
     <div style="display:flex;gap:10px"><button class="btn ghost" id="bSettings">⚙️ Ayarlar</button><button class="btn ghost" id="bMute">🔊 Ses</button></div>
+    <button class="btn ghost" id="bNoAds" style="font-size:14px;padding:9px"></button>
   </div>
 </div>
 
@@ -152,6 +155,7 @@
     <div class="set">📱 Eğerek oyna (jiroskop) <div class="tog" data-k="tilt"></div></div>
     <div class="set">📳 Titreşim <div class="tog" data-k="vib"></div></div>
     <p class="tips"><b>Klavye:</b> <span class="kbd">←</span> <span class="kbd">→</span> denge, <span class="kbd">Boşluk</span> sıkı tutun, <span class="kbd">↑</span> boş koltuğa otur, <span class="kbd">P</span> duraklat.<br><b>Fare:</b> ekranda basılı tutup sağa-sola sürükle.</p>
+    <button class="btn ghost" id="sNoAds" style="font-size:14px"></button>
     <button class="btn ghost hidden" id="bPrivacy">🔒 Gizlilik seçenekleri</button>
     <button class="btn" id="bSetBack">TAMAM</button>
   </div>

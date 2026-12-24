@@ -295,7 +295,7 @@ const G = {
     this.F = F;
     Scene.update(dt, F, this.targetSpeed);
     if (Math.abs(Scene.roll) > 0 && !this.events.some(e => e.type === 'turn' || e.type === 'phone')) Scene.roll *= Math.exp(-dt * 4);
-    Snd.ac && Snd.engine(Scene.speed, this.state === 'play' || this.state === 'menu' || this.state === 'over');
+    Snd.engine(Scene.speed, this.state === 'play' || this.state === 'menu' || this.state === 'over');
 
     this.updatePlayer(dt, F, playing);
     this.updatePeople(dt);
@@ -494,8 +494,8 @@ const G = {
     for (const p of this.parts) {
       const a = 1 - p.t / p.life;
       ctx.globalAlpha = a;
-      if (p.type === 'sweat') { ctx.fillStyle = '#8fd8ff'; ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, Math.PI); ctx.lineTo(p.x, p.y - 18); ctx.closePath(); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); }
-      else if (p.type === 'dust') { ctx.fillStyle = '#d9d2c0'; circle(p.x, p.y, 18 * (1 + p.t)); ctx.fill(); }
+      if (p.type === 'sweat') { const g = ctx.createRadialGradient(p.x - 2, p.y - 2, 0, p.x, p.y, 10); g.addColorStop(0, '#fff'); g.addColorStop(.3, 'rgba(200,235,255,.85)'); g.addColorStop(1, 'rgba(90,160,215,.75)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI); ctx.quadraticCurveTo(p.x - 6, p.y - 7, p.x, p.y - 17); ctx.quadraticCurveTo(p.x + 6, p.y - 7, p.x + 7, p.y); ctx.fill(); }
+      else if (p.type === 'dust') { const r = 34 * (1 + p.t * 1.6), g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, 'rgba(205,196,178,.5)'); g.addColorStop(1, 'rgba(205,196,178,0)'); ctx.fillStyle = g; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2); }
       else { ctx.fillStyle = '#ffcf3d'; ctx.fillRect(p.x, p.y, 8, 8); }
       ctx.globalAlpha = 1;
     }
@@ -577,49 +577,28 @@ const G = {
     // face squashed on the windscreen
     if (this.splat && this.splat.t > 0) this.drawSplat(this.splat.t);
   },
+  /** Face pressed against the windscreen: breath fog, squashed face, both palms. */
   drawSplat(t) {
-    const a = Math.min(1, t / 0.12);
-    const slide = Math.max(0, t - 0.6) * 60;
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.fillStyle = 'rgba(180,220,255,0.35)'; ctx.fillRect(0, 0, VW, VH);
-    const cx = VW / 2, cy = VH * 0.42 + slide;
-    const sq = 1 + Math.max(0, 0.2 - t) * 2;
-    ctx.translate(cx, cy); ctx.scale(1.35 * sq, 0.82 / sq);
-    // squashed face
-    ellipse(0, 0, 210, 230); fillStroke(HERO.skin, 8);
-    ctx.beginPath(); ctx.moveTo(-205, -60);
-    for (let k = 0; k <= 10; k++) { const a = Math.PI + k / 10 * Math.PI, r = 250 + (k % 2 ? 40 : 0); ctx.lineTo(Math.cos(a) * r * 0.86, Math.sin(a) * r * 0.9 - 20); }
-    ctx.lineTo(205, -60); ctx.quadraticCurveTo(0, -150, -205, -60); fillStroke(HERO.hair, 8);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ellipse(-60, -90, 70, 30, -0.3); ctx.fill();
-    [-80, 80].forEach(x => { ellipse(x, -30, 46, 20); fillStroke('#fff', 6); ctx.fillStyle = INK; circle(x + 6, -28, 10); ctx.fill(); });
-    ellipse(0, 30, 50, 34); fillStroke('#f0a57d', 6); // flattened nose
-    ellipse(0, 120, 90, 26); fillStroke('#c74a5a', 6);
-    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ellipse(0, 112, 70, 6); ctx.fill();
-    ctx.restore();
-    // hands on the glass
-    ctx.save(); ctx.globalAlpha = a;
-    [[VW / 2 - 330, VH * 0.36], [VW / 2 + 330, VH * 0.4]].forEach(([x, y]) => {
-      ctx.save(); ctx.translate(x, y + slide);
-      ellipse(0, 0, 70, 80); fillStroke(HERO.skin, 6);
-      for (let k = 0; k < 4; k++) { ellipse(-48 + k * 32, -100, 15, 40); fillStroke(HERO.skin, 5); }
-      ctx.restore();
-    });
-    ctx.font = '900 54px Arial Black, Arial'; ctx.textAlign = 'center'; ctx.lineWidth = 10; ctx.strokeStyle = INK;
-    ctx.strokeText('CIIIIIK!', VW / 2, VH * 0.75); ctx.fillStyle = '#ffcf3d'; ctx.fillText('CIIIIIK!', VW / 2, VH * 0.75);
-    ctx.restore();
+    const a = Math.min(1, t / .12), slide = Math.max(0, t - .6) * 60, sq = 1 + Math.max(0, .2 - t) * 2, cx = VW / 2, cy = VH * .42 + slide;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(150,190,215,.30)'; ctx.fillRect(0, 0, VW, VH);
+    [[-1, .36], [1, .40]].forEach(([s, y]) => { ctx.save(); ctx.translate(cx + s * Math.min(300, VW * .40), VH * y + slide); if (s > 0) ctx.scale(-1, 1); ctx.rotate(-.2); spr(skinned('hand_open', '#f7cdb0'), 0, 0, 3, 3.2, 92); ctx.restore(); });
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1.25 * sq, .86 / sq); head3('hero_1', 0, 0, 200, 2); ctx.restore();
+    let g = ctx.createRadialGradient(cx, cy + 130, 10, cx, cy + 130, 270); g.addColorStop(0, 'rgba(240,248,255,.34)'); g.addColorStop(.5, 'rgba(235,245,252,.14)'); g.addColorStop(1, 'rgba(235,245,252,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    g = ctx.createLinearGradient(0, 0, VW, VH); g.addColorStop(.2, 'rgba(255,255,255,0)'); g.addColorStop(.32, 'rgba(255,255,255,.22)'); g.addColorStop(.40, 'rgba(255,255,255,.03)'); g.addColorStop(.44, 'rgba(255,255,255,.14)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    ctx.font = '900 54px Arial Black, Arial'; ctx.textAlign = 'center'; ctx.lineWidth = 10; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.strokeText('CIIIIIK!', cx, VH * .75); ctx.fillStyle = '#ffcf3d'; ctx.fillText('CIIIIIK!', cx, VH * .75); ctx.restore();
   }
 };
 
 // ---------- loop ----------
 let lastT = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000);
+  const rdt = (now - lastT) / 1000, dt = Math.min(0.05, rdt);
   lastT = now;
   // fixed sub-steps keep the balance physics stable
   const n = Math.ceil(dt / (1 / 120));
   for (let i = 0; i < n; i++) G.update(dt / n);
   UI.tick(dt);
   G.render();
+  Post.frame(now / 1000 % 1000, rdt);
   requestAnimationFrame(frame);
 }

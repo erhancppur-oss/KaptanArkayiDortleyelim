@@ -5,8 +5,9 @@ const UI = {
   show(id) {
     this.screens.forEach(s => $('#' + s).classList.toggle('hidden', s !== id));
     // banner only on menu-type screens, never over gameplay
-    setBanner(id === 'menu' || id === 'routes' || id === 'settings' || id === 'over' || id === 'done');
+    this.ads(); setBanner(!NoAds.owned() && (id === 'menu' || id === 'routes' || id === 'settings' || id === 'over' || id === 'done'));
   },
+  ads() { const own = NoAds.owned(); $('#bNoAds').textContent = NoAds.label(); $('#bNoAds').classList.toggle('hidden', own); $('#sNoAds').textContent = own ? NoAds.short() : NoAds.label(); },
   hud(on) {
     $('#hud').classList.toggle('hidden', !on);
     $('#ctrl').classList.toggle('hidden', !on);
@@ -60,7 +61,7 @@ const UI = {
   },
   // interstitial (frequency-capped natively) before leaving a result screen
   afterAd(fn) {
-    if (!AND) { fn(); return; }
+    if (!AND || NoAds.owned()) { fn(); return; }
     let called = false;
     const once = () => { if (!called) { called = true; fn(); } };
     window.__onLevelEndDone = once;
@@ -85,8 +86,8 @@ const UI = {
     $('#oScore').textContent = Math.round(G.score);
     $('#oBest').textContent = SAVE.best;
     $('#oNew').classList.toggle('hidden', !isNew);
-    const canRevive = !G.revived && (!AND || (AND.rewardedReady && AND.rewardedReady()));
-    $('#bRevive').classList.toggle('hidden', !canRevive);
+    const own = NoAds.owned(), canRevive = !G.revived && (!AND || own || (AND.rewardedReady && AND.rewardedReady()));
+    $('#bRevive').classList.toggle('hidden', !canRevive); $('#bRevive').firstChild.nodeValue = own ? '💪 Kalk, devam et!' : '📺 Reklam izle, kalk devam et!';
     this.show('over');
   },
   showDone() {
@@ -145,6 +146,8 @@ const UI = {
 // ---------- buttons ----------
 function on(id, fn) { $(id).addEventListener('click', e => { Snd.init(); Snd.pop(); fn(e); }); }
 on('#bStart', () => UI.intro(ROUTES[Math.min(SAVE.unlocked, ROUTES.length) - 1], false));
+NoAds.setLang(() => 'tr'); NoAds.onChange(own => { UI.ads(); if (own) setBanner(false); });
+on('#bNoAds', () => NoAds.open()); on('#sNoAds', () => NoAds.open());
 on('#bRoutes', () => { UI.buildRoutes(); UI.show('routes'); });
 on('#bRoutesBack', () => UI.show('menu'));
 on('#bEndless', () => UI.intro(ENDLESS, true));
@@ -166,7 +169,7 @@ on('#bNext', () => UI.afterAd(() => {
   UI.intro(hasNext ? ROUTES[G.ri + 1] : ENDLESS, !hasNext);
 }));
 on('#bRevive', () => {
-  if (!AND) { G.revive(); return; } // browser: free revive for testing
+  if (!AND || NoAds.owned()) { G.revive(); return; } // browser: free revive for testing
   window.__onReward = ok => { if (ok) G.revive(); else toast('Reklam bitmeden kapandı.'); };
   AND.showRewarded();
 });
@@ -254,6 +257,7 @@ window.addEventListener('deviceorientation', e => {
 
 // ---------- Android hooks ----------
 window.__back = () => {
+  if (NoAds.isOpen) { NoAds.close(); return true; }
   const vis = id => !$('#' + id).classList.contains('hidden');
   if (G.state === 'play') { UI.pause(); return true; }
   if (G.state === 'pause' && vis('pause')) { UI.resume(); return true; }
@@ -261,12 +265,12 @@ window.__back = () => {
   if (vis('over') || vis('done')) { UI.quitToMenu(); return true; }
   return false;
 };
-window.__onPause = () => { if (G.state === 'play') UI.pause(); if (Snd.ac) Snd.ac.suspend(); Voice.stop(); };
-window.__onResume = () => { if (Snd.ac) Snd.ac.resume(); lastT = performance.now(); };
+window.__onPause = () => { if (G.state === 'play') UI.pause(); Synth.suspend(); Voice.stop(); };
+window.__onResume = () => { Synth.resume(); lastT = performance.now(); };
 
 // ---------- boot ----------
-G.setupScene(ROUTES[0]);
-Player.reset();
-UI.refreshMenu();
-UI.show('menu');
-requestAnimationFrame(frame);
+(async function boot() {
+  await Img.load(ART);
+  G.setupScene(ROUTES[0]); Player.reset(); Post.init(cv, BUSLENS);
+  UI.refreshMenu(); UI.show('menu'); requestAnimationFrame(frame);
+})();
